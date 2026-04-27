@@ -49,7 +49,8 @@ Use this table as a quick reference for repository locations, tech stack require
 | Frontend | https://github.com/trineracz/anakon-frontend.git | [Node.js](https://nodejs.org/en/) (npm), Angular | 4200 | `environment.ts` |
 | Backend API | https://github.com/trineracz/anakon-backend.git | [Node.js](https://nodejs.org/en/) 18+ | 3000 | `config.ts` |
 | Executor | https://github.com/trineracz/anakon-dtd-executor.git | Java 11, Gradle | N/A | `config.properties`, `dynamic-config.yaml` |
-| Importer | https://github.com/trineracz/anakon-data-pipeline.git | Java 21, Gradle | N/A (CLI) | `config.properties` |
+|DTD tasks | https://github.com/trineracz/anakon-dtd-definitions.git | Java 11, Gradle | N/A | `<process>.config` |
+| Importer | https://github.com/trineracz/anakon-data-pipeline.git | Java 21, Gradle | N/A (CLI)
 | Database | N/A (Docker) | PostgreSQL 14 | 5432 | `docker-compose.yml` |
 | ElasticSearch | N/A (Docker) | ElasticSearch 8.x | 9200 | `docker-compose.yml` |
 | Kibana | N/A (Docker) | Kibana 8.x | 5601 | `docker-compose.yml` |
