@@ -47,11 +47,11 @@ Use this table as a quick reference for repository locations, tech stack require
 
 | **Component** | **Repository URL** | **Runtime / Tech Stack** | **Local Port** | **Config Method** |
 | ------------ | --------- | ------- | ------ | ------ |
-| Frontend | https://github.com/trineracz/anakon-frontend.git | [Node.js](https://nodejs.org/en/) (npm), Angular | 4200 | `environment.ts` |
-| Backend API | https://github.com/trineracz/anakon-backend.git | [Node.js](https://nodejs.org/en/) 18+ | 3000 | `config.ts` |
-| Executor | https://github.com/trineracz/anakon-dtd-executor.git | Java 11, Gradle | N/A | `config.properties`, `dynamic-config.yaml` |
-|DTD tasks | https://github.com/trineracz/anakon-dtd-definitions.git | Java 11, Gradle | N/A | `<process>.config` |
-| Importer | https://github.com/trineracz/anakon-data-pipeline.git | Java 21, Gradle | N/A (CLI)
+| Frontend | https://github.com/moravianlibrary/anakon-frontend.git | [Node.js](https://nodejs.org/en/) (npm), Angular | 4200 | `environment.ts` |
+| Backend API | https://github.com/moravianlibrary/anakon-backend.git | [Node.js](https://nodejs.org/en/) 18+ | 3000 | `config.ts` |
+| Executor | https://github.com/moravianlibrary/anakon-dtd-executor.git | Java 11, Gradle | N/A | `config.properties`, `dynamic-config.yaml` |
+|DTD tasks | https://github.com/moravianlibrary/anakon-dtd-definitions.git | Java 11, Gradle | N/A | `<process>.config` |
+| Importer | https://github.com/moravianlibrary/anakon-data-pipeline.git | Java 21, Gradle | N/A (CLI)
 | Database | N/A (Docker) | PostgreSQL 14 | 5432 | `docker-compose.yml` |
 | ElasticSearch | N/A (Docker) | ElasticSearch 8.x | 9200 | `docker-compose.yml` |
 | Kibana | N/A (Docker) | Kibana 8.x | 5601 | `docker-compose.yml` |
@@ -120,7 +120,7 @@ services:
 
 Notes:
 - The database init script or database dump should be placed under `./database/init`
-- The `./index-settings.json` contains the settings for the ElasticSearch's index for Marc data. Full file can be found in the [Importer repository](https://github.com/trineracz/anakon-data-pipeline.git).
+- The `./index-settings.json` contains the settings for the ElasticSearch's index for Marc data. Full file can be found in the [Importer repository](https://github.com/moravianlibrary/anakon-data-pipeline.git).
 
 2. Start the infrastructure:
 
@@ -135,7 +135,7 @@ The Importer is required to initially populate the database so the other service
 1. Clone the repository:
 
 ```bash
-git clone https://github.com/trineracz/anakon-data-pipeline.git
+git clone https://github.com/moravianlibrary/anakon-data-pipeline.git
 cd anakon-data-pipeline
 ```
 
@@ -174,7 +174,7 @@ The Executor handles any asynchronous tasks queued in the Postgres database.
 1. Clone the repository:
 
 ```bash
-git clone https://github.com/trineracz/anakon-dtd-executor.git
+git clone https://github.com/moravianlibrary/anakon-dtd-executor.git
 cd anakon-dtd-executor
 git checkout dev
 ```
@@ -185,7 +185,7 @@ Copy and modify the `config-sample.properties` and `dynamic-config-sample.yaml`.
 
 3. Install DTD into the process directory
 
-As an example clone https://github.com/trineracz/anakon-dtd-definitions.git and compile it with `./gradlew clean build` and place the .jar there. 
+As an example clone https://github.com/moravianlibrary/anakon-dtd-definitions.git and compile it with `./gradlew clean build` and place the .jar there. 
 
 > To add a new Process, use the `UndefinedProcess` as a template. Remember to update the executor's `dynamic-config.yaml`
 
@@ -203,7 +203,7 @@ The Backend Node.js app connects the data layers to the frontend.
 1. Clone the repository:
 
 ```bash
-git clone https://github.com/trineracz/anakon-backend.git
+git clone https://github.com/moravianlibrary/anakon-backend.git
 cd anakon-backend
 git checkout dev
 ```
@@ -226,7 +226,7 @@ Finally, run the Angular frontend, pointing it to your newly running local Backe
 1. Clone the repository:
 
 ```bash
-git clone https://github.com/trineracz/anakon-frontend.git
+git clone https://github.com/moravianlibrary/anakon-frontend.git
 cd anakon-frontend
 git checkout dev
 ```
