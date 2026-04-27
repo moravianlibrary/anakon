@@ -37,6 +37,7 @@ Anakon is a distributed system comprised of four main application components and
 | Kibana | A visualization dashboard connected directly to ElasticSearch for monitoring and data exploration. |
 | Importer | A CLI tool that parses Marc data and imports them to the ElasticSearch. |
 | Executor | An asynchronous worker that picks up queued tasks from PostgreSQL, processes them, and exports the results. |
+| DTD tasks | Tasks run by Executor. Fetches data from ElasticSearch, processes or validates the data, and exports the results. |
 | Backend (API) | A REST API layer that interacts with both PostgreSQL and ElasticSearch to serve data to the frontend. |
 | Frontend | The user-facing web application that communicates with the Backend API. |
 
