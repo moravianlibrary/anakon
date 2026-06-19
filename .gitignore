@@ -1,0 +1,5 @@
+*.tar
+executor/runs
+
+.idea
+.DS_Store

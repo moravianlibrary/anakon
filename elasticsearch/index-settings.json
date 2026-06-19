@@ -1,0 +1,79 @@
+{
+  "settings": {
+    "index.mapping": {
+      "total_fields.limit": 15000,
+      "nested_fields.limit": 15000
+    },
+    "index.merge.policy.expunge_deletes_allowed": 5,
+    "analysis": {
+      "analyzer": {
+        "exact": {
+          "type": "custom",
+          "tokenizer": "standard",
+          "filter": []
+        },
+        "full": {
+          "type": "custom",
+          "tokenizer": "standard",
+          "filter": [
+            "lowercase",
+            "asciifolding"
+          ]
+        }
+      },
+      "normalizer": {
+        "full": {
+          "type": "custom",
+          "filter": [
+            "lowercase",
+            "asciifolding"
+          ]
+        }
+      }
+    }
+  },
+  "mappings": {
+    "dynamic_templates": [
+      {
+        "df_objects_as_nested": {
+          "match": "df_*",
+          "match_mapping_type": "object",
+          "mapping": {
+            "type": "nested"
+          }
+        }
+      },
+      {
+        "strings_inside_df_nested_objects": {
+          "match_pattern": "regex",
+          "path_match": "df_.*\\..*",
+          "path_unmatch": "df_.*\\.(ind.*|_all)",
+          "mapping": {
+            "type": "text",
+            "copy_to": "_all_df",
+            "analyzer": "standard",
+            "fields": {
+              "keyword": { "type": "keyword" },
+              "keyword_full": { "type": "keyword", "normalizer": "full"},
+              "exact": { "type": "text", "analyzer": "exact" },
+              "full": { "type": "text", "analyzer": "full" }
+            }
+          }
+        }
+      },
+      {
+        "_all_df_field": {
+          "path_match": "_all_df",
+          "mapping": {
+            "type": "text",
+            "analyzer": "standard",
+            "fields": {
+              "exact": { "type": "text", "analyzer": "exact" },
+              "full": { "type": "text", "analyzer": "full" }
+            }
+          }
+        }
+      }
+    ]
+  }
+}
