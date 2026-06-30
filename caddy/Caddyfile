@@ -1,0 +1,15 @@
+{
+    email eva.krajnikova@trinera.cz
+}
+
+anakon.trinera.cloud, app.anakon.cz {
+    reverse_proxy frontend:80
+}
+
+api.anakon.trinera.cloud, api.anakon.cz {
+    reverse_proxy backend:3000
+}
+
+es.anakon.trinera.cloud, es.anakon.cz {
+    reverse_proxy elasticsearch:9200
+}

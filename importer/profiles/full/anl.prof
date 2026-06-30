@@ -1,0 +1,5 @@
+--library opendata
+--base ANL
+
+--url https://aleph.nkp.cz/data/anl.xml.gz
+--file anl.xml

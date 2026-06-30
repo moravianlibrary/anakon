@@ -4,21 +4,36 @@ echo "Preparing Alpine environment..."
 # Install curl quickly and quietly without caching the package list
 apk add --quiet --no-cache curl
 
+echo "Waiting for Elasticsearch to be ready..."
+until curl -s -u "$ELASTIC_USER:$ELASTIC_PASSWORD" "$ELASTIC_URL/_cluster/health" | grep -E '"status":"(green|yellow)"'; do
+  sleep 2
+done
+
 echo -e "\nStarting Elasticsearch initialization..."
-curl -s -X PUT "$ELASTIC_URL/ELASTIC_INDEX" \
+curl -sS -X PUT "$ELASTIC_URL/$ELASTIC_INDEX" \
     -u "$ELASTIC_USER:$ELASTIC_PASSWORD" \
     -H "Content-Type: application/json" \
-    --data-binary @/data/index-settings.json
+    --data-binary @/app/index-settings.json
 
 echo -e "\n\nAdding users..."
 
 echo "> Adding read-write user..."
+curl -s -X POST "$ELASTIC_URL/_security/role/index_writer" \
+    -u "$ELASTIC_USER:$ELASTIC_PASSWORD" \
+    -H "Content-Type: application/json" \
+    -d '{
+        "indices": [{
+            "names": [ "*" ],
+            "privileges": [ "create_index", "write", "read" ]
+        }]
+    }'
+
 curl -s -X POST "$ELASTIC_URL/_security/user/anakon-rw" \
     -u "$ELASTIC_USER:$ELASTIC_PASSWORD" \
     -H "Content-Type: application/json" \
     -d '{
         "password" : "'"$USER_RW_PASSWORD"'",
-        "roles" : [ "editor" ],
+        "roles" : [ "index_writer" ],
         "full_name" : "Read Write User"
     }'
 

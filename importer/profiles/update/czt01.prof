@@ -1,0 +1,8 @@
+--library mzk
+--base CZT01
+
+--url http://aleph.mzk.cz/export/anakon/export-akt-iso-{}.tar.gz
+--file aktualizovane-czt01.iso
+--delete-file deleted-czt01.sys
+
+--control-fields FMT,SYS

@@ -1,0 +1,5 @@
+--library opendata
+--base SCK
+
+--url https://ipk.nkp.cz/docs/databaze/sck/at_download/file
+--file sck.xml

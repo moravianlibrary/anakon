@@ -1,0 +1,8 @@
+--library mzk
+--base SBP01
+
+--url http://aleph.mzk.cz/export/anakon/export-akt-iso-{}.tar.gz
+--file aktualizovane-sbp01.iso
+--delete-file deleted-sbp01.sys
+
+--control-fields FMT,SYS

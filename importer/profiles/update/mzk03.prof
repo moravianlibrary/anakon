@@ -1,0 +1,8 @@
+--library mzk
+--base MZK03
+
+--url http://aleph.mzk.cz/export/anakon/export-akt-iso-{}.tar.gz
+--file aktualizovane-z30-mzk03.iso
+--delete-file deleted-mzk03.sys
+
+--control-fields FMT,SYS

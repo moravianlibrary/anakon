@@ -1,21 +1,55 @@
 services:
-    database:
-        image: postgres:latest
-        #restart: unless-stopped
-        env_file: database/.env
+    caddy:
+        image: caddy
+        restart: unless-stopped
         ports:
-            - "5432:5432"
+            - 80:80
+            - 443:443
+        volumes:
+            - caddy_data:/data
+            - caddy_config:/config
+            - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+        depends_on:
+            elasticsearch:
+                condition: service_healthy
+        networks:
+            default:
+                aliases:
+                    - es.anakon.cz
+                    - es.anakon.trinera.cloud
+        healthcheck:
+            test: [ "CMD-SHELL", "curl -f http://localhost:80 || exit 1" ]
+            interval: 10s
+            timeout: 5s
+            retries: 3
+            start_period: 10s
+
+
+    database:
+        image: postgres:18
+        restart: unless-stopped
+        env_file: database/.env
         volumes:
             - ./database/anakon-test.sql:/docker-entrypoint-initdb.d/anakon-test.sql
-            - pgdata:/var/lib/postgresql/data
+            - postgres_data:/var/lib/postgresql
+        healthcheck:
+            test: [ "CMD-SHELL", "pg_isready -U anakon -d anakon" ]
+            interval: 10s
+            timeout: 5s
+            retries: 5
+            start_period: 10s
 
     elasticsearch:
         image: elasticsearch:8.8.0
-        #restart: unless-stopped
+        restart: unless-stopped
         env_file: elasticsearch/.env
-        ports:
-            - 9200:9200
-            - 9300:9300
+        volumes:
+            - elasticsearch_data:/usr/share/elasticsearch/data
+        mem_limit: "36G"
+        ulimits:
+            memlock:
+                soft: -1
+                hard: -1
         healthcheck:
             test: [ "CMD-SHELL", "curl -s -f -u elastic:$${ELASTIC_PASSWORD} http://localhost:9200" ]
             interval: 10s
@@ -24,55 +58,157 @@ services:
             start_period: 30s
 
     executor:
-        image: trinera/anakon-executor:latest
-        #restart: unless-stopped
+        image: trinera/anakon-executor:1.9.3
+        restart: unless-stopped
         env_file: executor/.env
         volumes:
             - ./executor/dtd:/data/dtd:ro
             - ./executor/runs:/data/runs:rw
         depends_on:
-            - elasticsearch
-            - database
+            elasticsearch:
+                condition: service_healthy
+            database:
+                condition: service_healthy
+            es-init:
+                condition: service_completed_successfully
+        healthcheck:
+            test: [ "CMD-SHELL", "pgrep -f java || exit 1" ]
+            interval: 10s
+            timeout: 5s
+            retries: 3
+            start_period: 15s
+
 
     backend:
         image: trinera/anakon-backend:1.4.0
-        #restart: unless-stopped
+        restart: unless-stopped
         env_file: backend/.env
-        ports:
-            - 3000:3000
         depends_on:
-            - elasticsearch
-            - database
+            elasticsearch:
+                condition: service_healthy
+            database:
+                condition: service_healthy
+            caddy:
+                condition: service_healthy
+        healthcheck:
+            test: [ "CMD-SHELL", "curl -f http://localhost:3000/api/v3 || exit 1" ]
+            interval: 10s
+            timeout: 5s
+            retries: 3
+            start_period: 15s
+
 
     frontend:
         image: trinera/anakon-frontend:1.3.0
-        #restart: unless-stopped
+        restart: unless-stopped
         env_file: frontend/.env
         ports:
-            - 80:80
+            - 81:80
         depends_on:
-            - backend
+            backend:
+                condition: service_healthy
+        healthcheck:
+            test: [ "CMD-SHELL", "curl -f http://localhost:80 || exit 1" ]
+            interval: 10s
+            timeout: 5s
+            retries: 3
+            start_period: 10s
+
 
     kibana:
         image: kibana:8.8.0
-        #restart: unless-stopped
+        restart: unless-stopped
         env_file: kibana/.env
         ports:
             - 5601:5601
         depends_on:
             elasticsearch:
                 condition: service_healthy
+            caddy:
+                condition: service_healthy
 
     es-init:
         image: alpine:latest
         env_file: elasticsearch/.env
-        command: /data/init.sh
+        command: /app/init.sh
         volumes:
-            - ./elasticsearch/index-settings.json:/data/index-settings.json:ro
-            - ./elasticsearch/init.sh:/data/init.sh:ro
+            - ./elasticsearch/index-settings.json:/app/index-settings.json:ro
+            - ./elasticsearch/init.sh:/app/init.sh:ro
         depends_on:
             elasticsearch:
                 condition: service_healthy
 
+    importer:
+        image: eclipse-temurin:23-jre
+        volumes:
+            - ./importer/anakon-data-pipeline-2.0.jar:/app/anakon-data-pipeline.jar:ro
+            - ./importer/scripts:/app/scripts:ro
+            - ./importer/profiles:/app/profiles:ro
+            - ./importer/config.properties:/app/config.properties:ro
+        environment:
+            FULL_PROFILES: "mzk01 czt01 mzk03 adr anl aut cnb nak nkc sbp01 sck skc vut"
+            UPDATE_PROFILES: "czt01 mzk01 mzk03 sbp01"
+            ALEPH_PROFILES: "anl aut cnb nkc skc"
+        # Keep the container awake indefinitely so Ofelia has a place to execute the job.
+        # tail -F forwards log files to PID 1's stdout so they appear in `docker logs`.
+        # /proc/1/fd/1 is used instead of /dev/stdout because docker exec (used by Ofelia)
+        # would otherwise redirect to Ofelia's fd rather than the captured container stdout.
+        command: >-
+            sh -c "mkdir -p /app/logs &&
+            touch /app/logs/info.log /app/logs/warn.log /app/logs/debug.log &&
+            tail -F /app/logs/info.log >/proc/1/fd/1 2>&1 &
+            tail -F /app/logs/warn.log >/proc/1/fd/1 2>&1 &
+            tail -F /app/logs/debug.log >/proc/1/fd/1 2>&1 &
+            tail -f /dev/null"
+        restart: unless-stopped
+        depends_on:
+            elasticsearch:
+                condition: service_healthy
+            caddy:
+                condition: service_healthy
+            es-init:
+                condition: service_completed_successfully
+
+    ofelia:
+        image: jtbry/ofelia:latest
+        command: daemon --config=/app/config.ini
+        volumes:
+            # Ofelia needs read-only access to the Docker socket to trigger commands
+            - /var/run/docker.sock:/var/run/docker.sock:ro
+            - ./ofelia:/app:ro
+        restart: unless-stopped
+        depends_on:
+            - importer
+
+    uptime-kuma:
+        image: louislam/uptime-kuma:1
+        restart: unless-stopped
+        volumes:
+            - uptime_kuma_data:/app/data
+        ports:
+            - 3001:3001
+        healthcheck:
+            test: [ "CMD-SHELL", "curl -f http://localhost:3001/api/entry-page || exit 1" ]
+            interval: 10s
+            timeout: 5s
+            retries: 5
+            start_period: 20s
+
+    uptime-kuma-init:
+        image: python:3.12-alpine
+        env_file: ./uptime-kuma/.env
+        volumes:
+            - ./uptime-kuma/setup.py:/app/setup.py:ro
+        command: sh -c "pip install uptime-kuma-api --quiet && python /app/setup.py"
+        depends_on:
+            uptime-kuma:
+                condition: service_healthy
+        restart: on-failure
+
+
 volumes:
-    pgdata:
+    postgres_data:
+    elasticsearch_data:
+    caddy_data:
+    caddy_config:
+    uptime_kuma_data:

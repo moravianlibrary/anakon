@@ -1,0 +1,5 @@
+--library opendata
+--base ADR
+
+--url https://aleph.nkp.cz/data/adr.xml.gz
+--file adr.xml

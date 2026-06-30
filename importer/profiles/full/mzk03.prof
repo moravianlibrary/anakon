@@ -1,0 +1,8 @@
+--library mzk
+--base MZK03
+
+--url http://aleph.mzk.cz/export/anakon/export-v-iso-{}.tar.gz
+--date sunday
+--file mzk03all-z30.iso
+
+--control-fields FMT,SYS

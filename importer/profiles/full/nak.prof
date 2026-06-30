@@ -1,0 +1,5 @@
+--library opendata
+--base NAK
+
+--url https://aleph.nkp.cz/data/nak.xml.gz
+--file nak.xml

@@ -1,0 +1,5 @@
+--library opendata
+--base CNB
+
+--url https://aleph.nkp.cz/data/cnb.xml.gz
+--file cnb.xml
