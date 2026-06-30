@@ -1,5 +1,5 @@
 --library opendata
---base NCK
+--base NKC
 
 --url https://aleph.nkp.cz/data/nkc.xml.gz
 --file nkc.xml
