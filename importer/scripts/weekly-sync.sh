@@ -14,7 +14,7 @@ for profile in $FULL_PROFILES; do
     java -jar ./anakon-data-pipeline.jar \
         run remote \
         @profiles/full/${profile}.prof \
-        --output ./data/ \
+        --output ./data/full/ \
         --config config.properties
 
     echo -e "--------\n"

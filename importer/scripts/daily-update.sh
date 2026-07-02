@@ -14,7 +14,7 @@ for profile in $UPDATE_PROFILES; do
     java -jar ./anakon-data-pipeline.jar \
         run remote \
         @profiles/update/${profile}.prof \
-        --output ./data/ \
+        --output ./data/update/ \
         --config config.properties
 
     echo -e "--------\n"
@@ -32,7 +32,7 @@ for profile in $ALEPH_PROFILES; do
     java -jar ./anakon-data-pipeline.jar \
         run remote aleph \
         @profiles/update/${profile}.prof \
-        --output ./data/ \
+        --output ./data/update/ \
         --config config.properties
 
     echo -e "--------\n"

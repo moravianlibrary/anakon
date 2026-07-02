@@ -63,7 +63,7 @@ services:
         env_file: executor/.env
         volumes:
             - ./executor/dtd:/data/dtd:ro
-            - ./executor/runs:/data/runs:rw
+            - dtd_runs:/data/runs:rw
         depends_on:
             elasticsearch:
                 condition: service_healthy
@@ -83,6 +83,9 @@ services:
         image: trinera/anakon-backend:1.4.0
         restart: unless-stopped
         env_file: backend/.env
+        volumes:
+            - ./executor/dtd/dynamic-config.yaml:/data/dtd/dynamic-config.yaml:ro
+            - dtd_runs:/data/dtd/runs:rw
         depends_on:
             elasticsearch:
                 condition: service_healthy
@@ -212,3 +215,4 @@ volumes:
     caddy_data:
     caddy_config:
     uptime_kuma_data:
+    dtd_runs:
