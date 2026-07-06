@@ -149,6 +149,7 @@ services:
             - ./importer/profiles:/app/profiles:ro
             - ./importer/config.properties:/app/config.properties:ro
         environment:
+            TZ: "Europe/Prague"
             FULL_PROFILES: "mzk01 czt01 mzk03 adr anl aut cnb nak nkc sbp01 sck skc vut"
             UPDATE_PROFILES: "czt01 mzk01 mzk03 sbp01"
             ALEPH_PROFILES: "anl aut cnb nkc skc"
@@ -175,6 +176,8 @@ services:
     ofelia:
         image: jtbry/ofelia:latest
         command: daemon --config=/app/config.ini
+        environment:
+            TZ: "Europe/Prague"
         volumes:
             # Ofelia needs read-only access to the Docker socket to trigger commands
             - /var/run/docker.sock:/var/run/docker.sock:ro
